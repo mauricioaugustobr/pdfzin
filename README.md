@@ -11,25 +11,39 @@ Leitor e editor de PDF **grátis e open source** que roda 100% no navegador. Seu
 - Rolagem contínua, zoom (`Ctrl +`/`Ctrl -`, `Ctrl` + roda do mouse) e miniaturas das páginas
 - Selecionar e copiar o texto do PDF
 - Buscar texto (`Ctrl+F`), sem ligar pra acento ou maiúscula: "acao" acha "Ação"
+- **OCR** pra PDF escaneado (Mais › Reconhecer texto): reconhece o português no próprio navegador e aí dá pra buscar, copiar e editar o texto; o PDF baixado sai pesquisável
 
 **Editar**
 - **Editar texto** que já está no PDF: clique numa linha e reescreva no lugar, com tamanho, cor, negrito/itálico e estilo de fonte (sem serifa, serifada ou monoespaçada) parecidos com os originais
-- **Texto** em qualquer lugar da página (com acentos, várias linhas, cor e tamanho)
+- **Texto** em qualquer lugar da página (com acentos, várias linhas, cor e tamanho), em Helvetica, Times, Courier ou 10 fontes embutidas de verdade no arquivo (Roboto, Open Sans, Lato, Montserrat, Poppins, Merriweather, Lora, Playfair Display, Roboto Mono e Dancing Script), com negrito e itálico
 - **Desenho** à mão livre
-- **Marca-texto**
-- **Retângulo**
+- **Marca-texto**, **sublinhado** e **riscado**
+- **Retângulo** e **formas**: seta, linha, círculo, ✓ e ✗ (com `Shift` a linha fica reta)
+- **Nota adesiva**: vira um comentário de verdade no PDF, que abre no Acrobat, no Chrome e em outros leitores
 - **Corretivo** (cobre com branco)
+- **Tarja**: esconde de verdade. No PDF baixado a página com tarja vira imagem, então o que estava embaixo não dá mais pra copiar nem buscar
+- **Borracha**: apaga as edições em que você passar
 - **Imagem** (PNG, JPG, WebP, GIF)
-- **Assinatura** desenhada com mouse ou dedo
+- **Assinatura** desenhada com mouse ou dedo, que fica guardada no aparelho pra usar de novo com um clique
+- **Data** de hoje carimbada na página
+- **Preencher formulários** (Mais › Preencher formulário): campos de texto, caixas de marcar, opções e listas. No PDF baixado os valores ficam gravados na página
 - Mover, redimensionar, mudar cor e apagar qualquer edição (ferramenta "Ajustar")
 - Desfazer e refazer (`Ctrl+Z` / `Ctrl+Y`)
 
 **Páginas**
 - Girar, reordenar (arrastando ou com ↑ ↓), excluir
-- Juntar outros PDFs no final (botão "+ PDF" ou arrastando mais arquivos)
+- Juntar outros PDFs ou imagens no final (botão "+ PDF" ou arrastando mais arquivos)
 - Inserir página em branco
+- **Extrair** páginas num PDF novo ou **dividir** o PDF (uma página por arquivo, ou a cada N páginas), baixando um `.zip`
+- **Exportar páginas como imagem** (PNG ou JPG, em 96, 150 ou 300 dpi)
+- **Converter imagens em PDF**: abra ou arraste fotos e cada uma vira uma página
 
-No fim, **Baixar PDF** (`Ctrl+S`) gera um PDF novo com tudo gravado nas páginas.
+No fim, **Baixar PDF** (`Ctrl+S`) gera um PDF novo com tudo gravado nas páginas. Na mesma janela dá pra:
+
+- **Comprimir**: recomprime as fotos do PDF (bom pra escaneados) ou, no modo máximo, transforma as páginas em imagem
+- **Proteger com senha**
+- Colocar **marca d'água** (texto, cor e opacidade, com prévia na tela)
+- Adicionar o selo opcional "Editado com PDFZIN" no rodapé (vem desmarcado)
 
 **No aparelho**
 - Instala como app (Chrome, Edge, Android) ou pela Tela de Início (iPhone/iPad)
@@ -46,17 +60,25 @@ No fim, **Baixar PDF** (`Ctrl+S`) gera um PDF novo com tudo gravado nas páginas
 | `E` | Editar texto |
 | `D` | Desenho |
 | `H` | Marca-texto |
+| `U` | Sublinhar |
+| `K` | Riscar |
 | `R` | Retângulo |
+| `A` | Formas |
+| `N` | Nota |
 | `W` | Corretivo |
+| `X` | Tarja |
+| `G` | Borracha |
 | `Delete` | Apaga a edição selecionada |
 
 ## Bom saber
 
-- O **corretivo cobre visualmente**, mas o texto original continua dentro do arquivo (dá pra selecionar e copiar). Pra esconder dado sensível de verdade, use uma ferramenta de redação/tarja que remova o conteúdo.
+- O **corretivo cobre visualmente**, mas o texto original continua dentro do arquivo (dá pra selecionar e copiar). Pra esconder dado sensível de verdade, use a **tarja**.
+- A **tarja** transforma a página inteira em imagem no PDF baixado (200 dpi): o resto do texto dessa página deixa de ser selecionável. As outras páginas continuam iguais.
 - **Editar texto** cobre a linha original com a cor do fundo e escreve o texto novo por cima, com a fonte padrão mais parecida (Helvetica, Times ou Courier). Em fundo liso fica igual; em cima de foto ou degradê a capa aparece. O texto antigo continua dentro do arquivo (sai na busca e ao copiar), como no corretivo. Apagar todo o texto da linha remove ela da página.
-- O texto inserido usa Helvetica: português funciona inteiro; emojis e alfabetos não latinos viram `?`.
-- PDFs protegidos por senha abrem pra leitura, mas não dá pra salvar edições neles.
-- O PDFZIN ainda não preenche formulários de PDF.
+- As fontes padrão (Helvetica, Times, Courier) cobrem o português inteiro; letras fora delas usam uma fonte embutida automaticamente. Símbolos que nenhuma fonte tem (como ✓ digitado) saem como "?": para ✓ e ✗ use as formas.
+- O **OCR** baixa o modelo de português (~11 MB) só na primeira vez que for usado; depois funciona offline também.
+- PDFs protegidos por senha abrem com a senha e podem ser salvos de novo; escolha uma senha nova na hora de baixar se quiser manter a proteção.
+- Os formulários são "achatados" no PDF baixado: o valor vira parte da página e o campo deixa de ser editável.
 
 ## Rodando no seu computador
 
@@ -90,8 +112,9 @@ O `dist/sw.js` é gerado no build a partir de `src/sw.js`: o Vite injeta a lista
 ## Como funciona
 
 - [PDF.js](https://github.com/mozilla/pdf.js) (Mozilla) desenha as páginas e a camada de texto.
-- [pdf-lib](https://github.com/Hopding/pdf-lib) monta o PDF final: copia as páginas na ordem e giro escolhidos e grava as edições no conteúdo de cada página.
+- [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (fork da Cantoo, com suporte a senha) monta o PDF final: copia as páginas na ordem e giro escolhidos e grava as edições no conteúdo de cada página.
 - As edições ficam guardadas em coordenadas do próprio PDF, então o que você vê na tela é o que sai no arquivo, em qualquer zoom ou giro.
+- [Tesseract.js](https://github.com/naptha/tesseract.js) faz o OCR no navegador; fontes do Google Fonts (licença OFL) vão embutidas no PDF.
 - TypeScript sem framework, empacotado com Vite.
 
 ```
@@ -99,14 +122,17 @@ src/
   main.ts       interface, visualização, ferramentas, busca e páginas
   draw.ts       desenha as edições na tela
   geometry.ts   coordenadas, seleção e redimensionamento
-  save.ts       gera o PDF final (pdf-lib) e o PDF de exemplo
+  save.ts       gera o PDF final (pdf-lib): edições, formulário, tarja, OCR, compressão, senha
+  files.ts      baixar, zipar, intervalos de páginas
+  fonts.ts      fontes embutidas (public/fonts)
+  ocr.ts        OCR com Tesseract.js (public/tesseract)
   pdf.ts        abre PDFs com o PDF.js
   types.ts      tipos das páginas e edições
 ```
 
 ## Contribuindo
 
-Issues e pull requests são bem-vindos. Ideias pra próximas versões: preencher formulários, notas adesivas, extrair páginas em outro PDF, tema claro, PWA pra usar offline.
+Issues e pull requests são bem-vindos. Ideias pra próximas versões: tema claro, comparar dois PDFs, assinatura digital com certificado.
 
 ## Licença
 
@@ -114,4 +140,4 @@ Issues e pull requests são bem-vindos. Ideias pra próximas versões: preencher
 
 ---
 
-**English:** PDFZIN is a free, open source PDF reader and editor that runs entirely in your browser — add text, drawings, highlights, images and signatures, rotate/reorder/merge/delete pages, and download the result. Your file never leaves your device. MIT licensed.
+**English:** PDFZIN is a free, open source PDF reader and editor that runs entirely in your browser — edit existing text, fill forms, sign, annotate, truly redact, OCR scanned pages, merge/split/extract pages, compress, password-protect, watermark, and convert between PDF and images. Your file never leaves your device. MIT licensed.

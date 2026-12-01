@@ -4,11 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>PDFZIN — leitor e editor de PDF grátis e open source</title>
-    <meta name="description" content="Leia e edite PDFs direto no navegador: editar o texto original, adicionar texto, desenho, marca-texto, assinatura, imagens, girar, reordenar, juntar e excluir páginas. Grátis, open source e sem enviar seu arquivo pra nenhum servidor." />
+    <meta name="description" content="Leia e edite PDFs direto no navegador: editar o texto original, preencher formulários, assinar, anotar, tarjar, juntar, dividir, comprimir, proteger com senha, OCR e converter imagens. Grátis, open source e sem enviar seu arquivo pra nenhum servidor." />
     <meta name="theme-color" content="#16181d" />
     <meta property="og:title" content="PDFZIN — leitor e editor de PDF open source" />
     <meta property="og:description" content="Edite PDFs no navegador sem enviar o arquivo pra lugar nenhum. Grátis e open source." />
     <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://mauricioaugustobr.github.io/pdfzin/" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -44,15 +45,52 @@
           <button class="tool" data-tool="edittext" title="Editar o texto que já está no PDF (E)">Aa Editar texto</button>
           <button class="tool" data-tool="ink" title="Desenhar à mão livre (D)">✎ Desenho</button>
           <button class="tool" data-tool="highlight" title="Marca-texto (H)">▮ Marca-texto</button>
+          <button class="tool" data-tool="underline" title="Sublinhar (U)"><u>S</u> Sublinhar</button>
+          <button class="tool" data-tool="strike" title="Riscar / tachado (K)"><s>R</s> Riscar</button>
           <button class="tool" data-tool="box" title="Retângulo (R)">▢ Retângulo</button>
+          <button class="tool" data-tool="shape" title="Seta, linha, círculo, ✓ e ✗ (A)">➚ Formas</button>
+          <button class="tool" data-tool="note" title="Nota adesiva / comentário (N)">🗨 Nota</button>
           <button class="tool" data-tool="whiteout" title="Cobrir com branco (W)">⬜ Corretivo</button>
+          <button class="tool" data-tool="redact" title="Tarja: apaga de verdade o que está embaixo (X)">■ Tarja</button>
+          <button class="tool" data-tool="eraser" title="Borracha: apaga as edições em que você passar (G)">⌫ Borracha</button>
         </div>
         <div class="group">
           <button class="btn" id="btn-image" title="Inserir imagem (PNG ou JPG)">🖼 Imagem</button>
-          <button class="btn" id="btn-sign" title="Desenhar e inserir assinatura">✍ Assinatura</button>
+          <button class="btn" id="btn-sign" title="Desenhar ou usar uma assinatura guardada">✍ Assinatura</button>
+          <button class="btn" id="btn-date" title="Carimbar a data de hoje" disabled>📅 Data</button>
+          <div class="menu-wrap">
+            <button class="btn" id="btn-more" aria-haspopup="true" aria-expanded="false" title="Mais recursos">Mais ▾</button>
+            <div class="menu" id="more-menu" role="menu" hidden>
+              <button role="menuitem" id="m-extract" disabled>✂ Extrair ou dividir páginas</button>
+              <button role="menuitem" id="m-export" disabled>🖼 Exportar páginas como imagem</button>
+              <button role="menuitem" id="m-images">📄 Converter imagens em PDF</button>
+              <button role="menuitem" id="m-ocr" disabled>🔍 Reconhecer texto (OCR)</button>
+              <button role="menuitem" id="m-forms" disabled>☑ Preencher formulário</button>
+            </div>
+          </div>
         </div>
         <div class="group props">
+          <label id="shape-wrap" title="Forma" hidden
+            ><select id="shape-kind" aria-label="Forma">
+              <option value="arrow">➚ Seta</option>
+              <option value="line">╱ Linha</option>
+              <option value="ellipse">◯ Círculo</option>
+              <option value="check">✓ Certo</option>
+              <option value="cross">✗ Errado</option>
+            </select></label
+          >
           <label title="Cor"><input type="color" id="color" value="#d62828" aria-label="Cor" /></label>
+          <label title="Fonte"
+            ><select id="font-name" aria-label="Fonte">
+              <optgroup label="Padrão do PDF">
+                <option value="sans">Helvetica</option>
+                <option value="serif">Times</option>
+                <option value="mono">Courier</option>
+              </optgroup>
+              <optgroup label="Fontes embutidas (acentos e emojis de texto)" id="font-real"></optgroup></select
+          ></label>
+          <label class="toggle" title="Negrito"><input type="checkbox" id="font-bold" aria-label="Negrito" /><b>N</b></label>
+          <label class="toggle" title="Itálico"><input type="checkbox" id="font-italic" aria-label="Itálico" /><i>I</i></label>
           <label title="Tamanho do texto">A <input type="number" id="font-size" min="6" max="96" value="14" aria-label="Tamanho do texto" /></label>
           <label title="Espessura do traço">— <input type="number" id="stroke" min="1" max="24" value="2" aria-label="Espessura do traço" /></label>
         </div>
@@ -76,7 +114,7 @@
             <span class="muted" id="page-count"></span>
           </div>
           <div class="sidebar-actions">
-            <button class="btn small" id="btn-merge" title="Juntar outro PDF no final" disabled>+ PDF</button>
+            <button class="btn small" id="btn-merge" title="Juntar outro PDF ou imagens no final" disabled>+ PDF</button>
             <button class="btn small" id="btn-blank" title="Inserir página em branco depois da atual" disabled>+ Em branco</button>
           </div>
           <ol class="thumbs" id="thumbs"></ol>
@@ -86,27 +124,33 @@
           <div class="empty" id="empty">
             <div class="empty-card">
               <h1>Leia e edite PDFs<br />sem enviar nada pra internet</h1>
-              <p>Edite o texto original, adicione texto, desenho, marca-texto, assinatura, imagens, girar, reordenar, juntar e excluir páginas. Tudo acontece no seu navegador.</p>
+              <p>Edite o texto original, preencha formulários, assine, anote, tarje, junte, divida, comprima, proteja com senha e converta imagens. Tudo acontece no seu navegador.</p>
               <div class="empty-actions">
                 <button class="btn primary big" id="btn-open-2">Escolher PDF</button>
                 <button class="btn big" id="btn-sample">Testar com um exemplo</button>
               </div>
-              <p class="muted">ou arraste um PDF para esta janela</p>
+              <p class="muted">ou arraste um PDF ou imagens para esta janela</p>
               <p class="muted small install-note" id="install-note" hidden></p>
+              <nav class="seo-links" aria-label="Guias">
+                <a href="./editar-pdf-online/">Editar PDF</a> · <a href="./juntar-pdf/">Juntar PDF</a> · <a href="./dividir-pdf/">Dividir PDF</a> ·
+                <a href="./comprimir-pdf/">Comprimir PDF</a> · <a href="./assinar-pdf/">Assinar PDF</a> · <a href="./pdf-para-imagem/">PDF para imagem</a>
+              </nav>
             </div>
           </div>
           <div class="pages" id="pages"></div>
         </section>
       </main>
 
-      <div class="drop-hint" id="drop-hint">Solte o PDF aqui</div>
+      <div class="drop-hint" id="drop-hint">Solte o PDF ou as imagens aqui</div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
       <dialog id="sign-dialog" class="dialog">
         <form method="dialog">
           <h2>Sua assinatura</h2>
           <p class="muted">Desenhe com o mouse ou o dedo.</p>
+          <div class="sign-saved" id="sign-saved" hidden></div>
           <canvas id="sign-pad" width="600" height="220" aria-label="Área para desenhar a assinatura"></canvas>
+          <label class="check"><input type="checkbox" id="sign-keep" checked /> Guardar neste aparelho para usar de novo</label>
           <div class="dialog-actions">
             <button type="button" class="btn" id="sign-clear">Limpar</button>
             <div class="spacer"></div>
@@ -116,8 +160,106 @@
         </form>
       </dialog>
 
-      <input type="file" id="file-pdf" accept="application/pdf,.pdf" hidden />
-      <input type="file" id="file-merge" accept="application/pdf,.pdf" multiple hidden />
+      <dialog id="note-dialog" class="dialog">
+        <form method="dialog">
+          <h2>Nota</h2>
+          <p class="muted">Vira um comentário de verdade no PDF: abre no Acrobat, no Chrome e em outros leitores.</p>
+          <textarea id="note-text" rows="5" aria-label="Texto da nota"></textarea>
+          <div class="dialog-actions">
+            <button value="delete" class="btn danger" id="note-delete">Apagar nota</button>
+            <div class="spacer"></div>
+            <button value="cancel" class="btn" formnovalidate>Cancelar</button>
+            <button value="ok" class="btn primary">Salvar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="forms-dialog" class="dialog">
+        <form method="dialog">
+          <h2>Preencher formulário</h2>
+          <p class="muted">No PDF baixado os campos ficam gravados na página.</p>
+          <div class="forms-body" id="forms-body"></div>
+          <div class="dialog-actions">
+            <div class="spacer"></div>
+            <button value="cancel" class="btn">Cancelar</button>
+            <button value="ok" class="btn primary">Aplicar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="pages-dialog" class="dialog">
+        <form method="dialog">
+          <h2>Extrair ou dividir páginas</h2>
+          <label class="field">Páginas <span class="row"><input id="pages-range" placeholder="ex.: 1-3, 5, 8- (vazio = todas)" /> <span class="muted" id="pages-total"></span></span></label>
+          <fieldset class="field">
+            <label class="check"><input type="radio" name="pages-mode" value="extract" checked /> Um PDF só com essas páginas</label>
+            <label class="check"><input type="radio" name="pages-mode" value="each" /> Um PDF por página (.zip)</label>
+            <label class="check"><input type="radio" name="pages-mode" value="every" /> Dividir a cada <input type="number" id="pages-every" min="1" value="2" class="tiny" /> páginas (.zip)</label>
+          </fieldset>
+          <p class="muted small">As edições feitas vão junto.</p>
+          <div class="dialog-actions">
+            <div class="spacer"></div>
+            <button value="cancel" class="btn">Cancelar</button>
+            <button value="ok" class="btn primary">Baixar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="export-dialog" class="dialog">
+        <form method="dialog">
+          <h2>Exportar como imagem</h2>
+          <label class="field">Páginas <input id="export-range" placeholder="ex.: 1-3, 5 (vazio = todas)" /></label>
+          <div class="row">
+            <label class="field">Formato
+              <select id="export-format"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>
+            <label class="field">Qualidade
+              <select id="export-dpi"><option value="96">Tela (96 dpi)</option><option value="150" selected>Boa (150 dpi)</option><option value="300">Impressão (300 dpi)</option></select></label>
+          </div>
+          <div class="dialog-actions">
+            <div class="spacer"></div>
+            <button value="cancel" class="btn">Cancelar</button>
+            <button value="ok" class="btn primary">Baixar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="save-dialog" class="dialog">
+        <form method="dialog">
+          <h2>Baixar PDF</h2>
+          <label class="field">Nome do arquivo <span class="row"><input id="save-name" /> <span class="muted">.pdf</span></span></label>
+          <label class="field">Tamanho
+            <select id="save-compress">
+              <option value="none">Original</option>
+              <option value="images">Comprimir imagens (recomendado para escaneados)</option>
+              <option value="max">Máxima (páginas viram imagem, o texto deixa de ser selecionável)</option>
+            </select></label>
+          <details>
+            <summary>Proteger com senha</summary>
+            <div class="row">
+              <input type="password" id="save-password" placeholder="Senha" autocomplete="new-password" aria-label="Senha" />
+              <input type="password" id="save-password-2" placeholder="Repita a senha" autocomplete="new-password" aria-label="Repita a senha" />
+            </div>
+          </details>
+          <details>
+            <summary>Marca d'água</summary>
+            <input id="wm-text" placeholder="ex.: CONFIDENCIAL" aria-label="Texto da marca d'água" />
+            <div class="row">
+              <label class="field">Cor <input type="color" id="wm-color" value="#808080" /></label>
+              <label class="field grow">Opacidade <input type="range" id="wm-opacity" min="5" max="60" value="18" /></label>
+            </div>
+          </details>
+          <label class="check"><input type="checkbox" id="save-badge" /> Adicionar "Editado com PDFZIN" no rodapé (ajuda o projeto)</label>
+          <div class="dialog-actions">
+            <div class="spacer"></div>
+            <button value="cancel" class="btn" formnovalidate>Cancelar</button>
+            <button value="ok" class="btn primary" id="save-ok">Baixar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <input type="file" id="file-pdf" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" hidden />
+      <input type="file" id="file-merge" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple hidden />
+      <input type="file" id="file-images" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple hidden />
       <input type="file" id="file-image" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
     </div>
     <script type="module" src="/src/main.ts"></script>

@@ -1,4 +1,5 @@
-import type { Annot, FontSpec, TextAnnot } from './types';
+import { cssFamily, realFont } from './fonts';
+import type { Annot, FontSpec, ShapeAnnot, TextAnnot } from './types';
 
 export const FONT_STACK = 'Helvetica, Arial, "Liberation Sans", sans-serif';
 export const LINE_HEIGHT = 1.2;
@@ -11,6 +12,7 @@ const FAMILIES: Record<FontSpec['family'], string> = {
 
 /** Família CSS equivalente à fonte padrão que vai para o PDF. */
 export function fontFamily(f?: FontSpec): string {
+  if (f?.name && realFont(f.name)) return `"${cssFamily(f.name)}", ${FAMILIES[f.family]}`;
   return FAMILIES[f?.family ?? 'sans'];
 }
 
@@ -50,6 +52,12 @@ export function localBox(a: Annot): Box {
       return { x0: 0, y0: 0, x1: a.w, y1: a.h };
     case 'rect':
       return { x0: 0, y0: 0, x1: a.w, y1: a.h };
+    case 'shape': {
+      const p = a.width / 2 + 2;
+      return { x0: Math.min(a.x1, a.x2) - p, y0: Math.min(a.y1, a.y2) - p, x1: Math.max(a.x1, a.x2) + p, y1: Math.max(a.y1, a.y2) + p };
+    }
+    case 'note':
+      return { x0: 0, y0: -NOTE_SIZE, x1: NOTE_SIZE, y1: 0 };
     case 'ink': {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (let i = 0; i < a.points.length; i += 2) {
@@ -64,9 +72,12 @@ export function localBox(a: Annot): Box {
   }
 }
 
+/** Lado do ícone da nota adesiva, em pontos. */
+export const NOTE_SIZE = 18;
+
 export function origin(a: Annot): { x: number; y: number; rot: number } {
-  if (a.kind === 'ink') return { x: 0, y: 0, rot: 0 };
-  if (a.kind === 'rect') return { x: a.x, y: a.y, rot: 0 };
+  if (a.kind === 'ink' || a.kind === 'shape') return { x: 0, y: 0, rot: 0 };
+  if (a.kind === 'rect' || a.kind === 'note') return { x: a.x, y: a.y, rot: 0 };
   return { x: a.x, y: a.y, rot: a.rot };
 }
 
@@ -89,6 +100,9 @@ export function hitTest(a: Annot, px: number, py: number, tolerance: number): bo
   const [lx, ly] = toLocal(a, px, py);
   const b = localBox(a);
   if (lx < b.x0 - tolerance || lx > b.x1 + tolerance || ly < b.y0 - tolerance || ly > b.y1 + tolerance) return false;
+  if (a.kind === 'shape' && (a.shape === 'line' || a.shape === 'arrow')) {
+    return distToSegment(px, py, a.x1, a.y1, a.x2, a.y2) <= a.width / 2 + tolerance + 2;
+  }
   if (a.kind !== 'ink') return true;
   // Desenho: perto de algum segmento do traço.
   const lim = a.width / 2 + tolerance;
@@ -105,8 +119,9 @@ function distToSegment(px: number, py: number, x1: number, y1: number, x2: numbe
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
-/** Alça de redimensionar: canto de baixo à direita (local), para imagens e retângulos. */
+/** Alça de redimensionar: canto de baixo à direita (local) para imagens e retângulos; a ponta final nas formas. */
 export function resizeHandle(a: Annot): [number, number] | null {
+  if (a.kind === 'shape') return [a.x2, a.y2];
   if (a.kind !== 'image' && a.kind !== 'rect') return null;
   return fromLocal(a, a.w, 0);
 }
@@ -117,6 +132,11 @@ export function moveAnnot(a: Annot, dx: number, dy: number): void {
       a.points[i] += dx;
       a.points[i + 1] += dy;
     }
+  } else if (a.kind === 'shape') {
+    a.x1 += dx;
+    a.x2 += dx;
+    a.y1 += dy;
+    a.y2 += dy;
   } else {
     a.x += dx;
     a.y += dy;
@@ -130,4 +150,27 @@ export function hexToRgb(hex: string): [number, number, number] {
 
 export function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+/** Traços (polilinhas) de uma forma, em pontos do PDF. A elipse é desenhada à parte. */
+export function shapeStrokes(a: ShapeAnnot): number[][] {
+  const { x1, y1, x2, y2 } = a;
+  const bx0 = Math.min(x1, x2), by0 = Math.min(y1, y2), bw = Math.abs(x2 - x1), bh = Math.abs(y2 - y1);
+  const at = (u: number, v: number) => [bx0 + u * bw, by0 + v * bh];
+  switch (a.shape) {
+    case 'line':
+      return [[x1, y1, x2, y2]];
+    case 'arrow': {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const len = Math.min(Math.hypot(x2 - x1, y2 - y1) * 0.5, Math.max(9, a.width * 4));
+      const wing = (d: number) => [x2 - len * Math.cos(ang + d), y2 - len * Math.sin(ang + d)];
+      return [[x1, y1, x2, y2], [...wing(0.45), x2, y2, ...wing(-0.45)]];
+    }
+    case 'check':
+      return [[...at(0.05, 0.5), ...at(0.38, 0.1), ...at(0.95, 0.92)]];
+    case 'cross':
+      return [[...at(0.08, 0.08), ...at(0.92, 0.92)], [...at(0.08, 0.92), ...at(0.92, 0.08)]];
+    default:
+      return [];
+  }
 }
