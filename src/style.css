@@ -16,7 +16,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
 #app { display: flex; flex-direction: column; height: 100dvh; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
 .spacer { flex: 1; }
 [hidden] { display: none !important; }
@@ -125,7 +125,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-2); 
 .viewer[data-tool='ink'] canvas.overlay,
 .viewer[data-tool='highlight'] canvas.overlay,
 .viewer[data-tool='box'] canvas.overlay,
-.viewer[data-tool='whiteout'] canvas.overlay { cursor: crosshair; }
+.viewer[data-tool='whiteout'] canvas.overlay,
+.viewer[data-tool='underline'] canvas.overlay,
+.viewer[data-tool='strike'] canvas.overlay,
+.viewer[data-tool='shape'] canvas.overlay,
+.viewer[data-tool='redact'] canvas.overlay { cursor: crosshair; }
+.viewer[data-tool='note'] canvas.overlay { cursor: copy; }
+.viewer[data-tool='eraser'] canvas.overlay { cursor: cell; }
 .viewer[data-tool='select'] canvas.overlay { cursor: default; }
 .viewer[data-tool='select'] canvas.overlay.over-item { cursor: move; }
 .viewer[data-tool='select'] canvas.overlay.over-handle { cursor: nwse-resize; }
@@ -188,7 +194,43 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-2); 
 .dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .dialog h2 { margin: 0 0 4px; }
 #sign-pad { display: block; width: min(600px, calc(100vw - 72px)); aspect-ratio: 600 / 220; background: #fff; border-radius: 8px; margin: 12px 0; touch-action: none; cursor: crosshair; }
-.dialog-actions { display: flex; gap: 8px; }
+.dialog-actions { display: flex; gap: 8px; margin-top: 16px; }
+.dialog form { display: flex; flex-direction: column; gap: 10px; min-width: min(420px, calc(100vw - 72px)); }
+.dialog input:not([type]), .dialog input[type='password'], .dialog input[type='number'], .dialog select, .dialog textarea {
+  width: 100%; padding: 7px 9px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px;
+}
+.dialog textarea { resize: vertical; min-height: 90px; }
+.dialog input.tiny { width: 64px; padding: 3px 6px; }
+.dialog .field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); border: 0; padding: 0; margin: 0; }
+.dialog .field.grow { flex: 1; }
+.dialog .row { display: flex; gap: 8px; align-items: center; }
+.dialog .row > input { flex: 1; }
+.dialog .check { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.dialog .check input { width: auto; }
+.dialog details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.dialog details[open] { display: flex; flex-direction: column; gap: 8px; }
+.dialog summary { cursor: pointer; }
+.dialog .small { font-size: 12px; margin: 0; }
+.btn.danger { border-color: #7a2a2a; color: #ffb4b4; }
+.forms-body { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow: auto; padding-right: 4px; }
+.form-field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.form-field.check { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; }
+.form-field.check input { width: auto; }
+.sign-saved { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.saved-sign { position: relative; }
+.saved-sign > button:first-child { background: #fff; border: 2px solid transparent; border-radius: 8px; padding: 4px; cursor: pointer; display: block; }
+.saved-sign > button:first-child:hover { border-color: var(--accent); }
+.saved-sign img { display: block; height: 48px; max-width: 150px; object-fit: contain; }
+.saved-sign .del { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); font-size: 11px; cursor: pointer; padding: 0; }
+
+.menu { position: fixed; z-index: 50; display: flex; flex-direction: column; min-width: 260px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
+.menu button { text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+.menu button:hover:not(:disabled) { background: var(--panel-2); }
+.props select { padding: 4px 6px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; max-width: 150px; }
+.props .toggle { position: relative; cursor: pointer; padding: 3px 7px; border: 1px solid transparent; border-radius: 6px; color: var(--text); }
+.props .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.props .toggle:has(input:checked) { background: #2a2f3b; border-color: #444b5b; }
+.props .toggle:has(input:focus-visible) { outline: 2px solid var(--accent-2); }
 
 /* Camada de texto do PDF.js (seleção e busca) */
 .textLayer {
@@ -236,3 +278,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-2); 
   .thumb .ops { opacity: 1; }
   .tool { padding: 6px 8px; }
 }
+
+.seo-links { margin-top: 18px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+.seo-links a { color: var(--muted); }

@@ -15,3 +15,18 @@ for (const dir of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
   if (existsSync(from)) cpSync(from, join(dest, dir), { recursive: true });
 }
 console.log('Recursos do PDF.js copiados para public/pdfjs');
+
+// Motor do OCR (Tesseract.js) e o modelo de português, servidos do próprio site.
+const tess = join(root, 'public', 'tesseract');
+rmSync(tess, { recursive: true, force: true });
+mkdirSync(join(tess, 'lang'), { recursive: true });
+cpSync(join(root, 'node_modules', 'tesseract.js', 'dist', 'worker.min.js'), join(tess, 'worker.min.js'));
+for (const v of ['', '-simd', '-relaxedsimd']) {
+  const file = `tesseract-core${v}-lstm.wasm.js`;
+  cpSync(join(root, 'node_modules', 'tesseract.js-core', file), join(tess, file));
+}
+cpSync(
+  join(root, 'node_modules', '@tesseract.js-data', 'por', '4.0.0_best_int', 'por.traineddata.gz'),
+  join(tess, 'lang', 'por.traineddata.gz')
+);
+console.log('Motor do OCR copiado para public/tesseract');

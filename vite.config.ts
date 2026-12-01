@@ -31,7 +31,8 @@ function pdfzinServiceWorker(): Plugin {
       walk(dist);
 
       const precache = files
-        .filter((file) => file !== 'sw.js')
+        // OCR e fontes extras são pesados: ficam fora da instalação e entram no cache na primeira vez que forem usados.
+        .filter((file) => file !== 'sw.js' && !file.startsWith('tesseract/') && !file.startsWith('fonts/'))
         .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 
       const hash = createHash('sha256');
